@@ -7,17 +7,15 @@ from Crypto.Util.Padding import pad, unpad
 import random
 import copy
 
-# --- Terminal Colors ---
 class Colors:
     DEVICE = '\033[94m'   # Blue
     SERVER = '\033[92m'   # Green
     SYSTEM = '\033[95m'   # Magenta
     WARNING = '\033[93m'  # Yellow
-    METRIC = '\033[96m'   # Cyan
+    METRIC = '\033[96m'   # Cyan 
     ENDC = '\033[0m'
     BOLD = '\033[1m'
 
-# --- Helper Functions ---
 def xor_bytes(b1, b2):
     return bytes(a ^ b for a, b in zip(b1, b2))
 
@@ -31,7 +29,6 @@ def format_hex(b_data, show_length=8):
         return f"{hex_str[:show_length]}...{hex_str[-show_length:]}"
     return hex_str
 
-# --- Vault Class ---
 class SecureVault:
     def __init__(self, n_keys=10, key_size=16):
         self.n_keys = n_keys
@@ -51,7 +48,6 @@ class SecureVault:
         for i in range(self.n_keys):
             self.keys[i] = xor_bytes(self.keys[i], h_trimmed)
 
-# --- Encryption Wrapper ---
 def aes_encrypt(key, data):
     cipher = AES.new(key, AES.MODE_CBC)
     ct_bytes = cipher.encrypt(pad(data, AES.block_size))
@@ -63,7 +59,6 @@ def aes_decrypt(key, cipher_text):
     cipher = AES.new(key, AES.MODE_CBC, iv)
     return unpad(cipher.decrypt(ct), AES.block_size)
 
-# --- Entity Classes ---
 class IoTServer:
     def __init__(self):
         self.vault = SecureVault()
@@ -171,8 +166,8 @@ class IoTDevice:
         exchanged_data = self.r1 + self.t1 + self.r2 + self.t2
         self.vault.rotate_vault(exchanged_data)
 
-# --- Simulation Runner with Timing ---
 if __name__ == "__main__":
+    """Performs authentication protocol (between server and device) with secure vault."""
     print(f"{Colors.BOLD}{Colors.SYSTEM}{'='*70}")
     print("           SECURE VAULT AUTHENTICATION SIMULATION")
     print(f"{'='*70}{Colors.ENDC}\n")
@@ -218,7 +213,6 @@ if __name__ == "__main__":
     if device.vault.keys[0] == server.vault.keys[0]:
         print(f"{Colors.SYSTEM}► VAULTS SYNCHRONIZED:{Colors.ENDC}  [{format_hex(device.vault.keys[0])}] (Rotated via HMAC)")
 
-    # --- Print Performance Metrics ---
     print(f"\n{Colors.BOLD}{Colors.METRIC}--- PERFORMANCE METRICS ---{Colors.ENDC}")
     print(f"{Colors.METRIC}Device M1 Generation:    {((end_m1 - start_m1) * 1000):>8.4f} ms")
     print(f"Server M2 Processing:    {((end_m2 - start_m2) * 1000):>8.4f} ms")
